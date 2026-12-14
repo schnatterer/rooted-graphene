@@ -1,121 +1,38 @@
 rooted-graphene
 ===
 
-GrapheneOS over the air updates (OTAs) patched with Magisk allowing for AVB and locked bootloader *and* root access.  
+GrapheneOS over the air updates (OTAs) patched with Magisk allowing for AVB and locked bootloader *and* root access.
+
 Can be upgraded over the air using [Custota](https://github.com/chenxiaolong/Custota) and its own OTA server.  
+
 Allows for switching between magisk and rootless via OTA upgrades.
 
 > ⚠️ OS and root work in general. However, with upstream magisk zygisk does not (and [likely never will](https://github.com/topjohnwu/Magisk/pull/7606))
-> work, leading to magisk being easily discovered by other apps and lots of banking apps not working.  
-> As an alternative we offer [pixincreate's magisk](https://github.com/pixincreate/Magisk) that contains patches to make zygisk work. Before using it please note that this way you add another party to your supply chain that basically gains root acces to your device.  
- See [below](#using-other-rooting-mechanisms) for more details and the reason why kernelsu cannot be integrated easily with this project.
+> work, leading to magisk being easily discovered by other apps and lots of banking apps not working.
+> 
+> As an alternative we offer [pixincreate's magisk](https://github.com/pixincreate/Magisk) that contains patches to make zygisk work. Before using it please note that this way you add another party to your supply chain that basically gains root acces to your device.
+> 
+
+See [below](#using-other-rooting-mechanisms) for more details and the reason why kernelsu cannot be integrated easily with this project.
+
+**Index** :
+* [Supported devices](#Supported-devices)
+* [Installation](#Initial-installation-of-OS)
 
 ## Supported devices
 
-See [rooted-graphene/ota | .github/workflows/release-multiple.yaml](https://github.com/rooted-graphene/ota/blob/main/.github/workflows/release-multiple.yaml).
+See [here](https://github.com/rooted-graphene/ota/blob/main/.github/workflows/release-multiple.yaml).
 
 I plan to support as many devices as the GitHub Action limit allows for as long as this project is useful to me.
 
 If you would like to see more devices, add them via PR to the file mentioned above.  
 Alternatively, it's easy to [set up your own builds](#setting-up-your-own-ota-builds), which also makes you the owner of the signing keys.
 
-If this project is useful to you, please consider **[donating to GrapheneOS](https://grapheneos.org/donate)**.  
-Please note that rooted-graphene is not an official GrapheneOS project.  
+If this project is useful to you, please consider **[donating to GrapheneOS](https://grapheneos.org/donate)**. 
+
+***Please note that rooted-graphene is not an official GrapheneOS project.***  
+
 As they do most of the heavy lifting, I think they deserve every support they can get.
-
-## Notable changelog
-
-These are only changes related to rooted-graphene, not GrapheneOS itself.  
-See [grapheneos.org/releases](https://grapheneos.org/releases) for that.
-
-### [#173](https://github.com/schnatterer/rooted-graphene/pull/173), Sept 27, 2025
-Rooted-graphene opts-in to use the `stable-security-preview`.
-
-Basically, this gets us security fixes a lot faster at the cost of patches not being open source at the moment of release.
-
-The fact that rooted-graphene is patched into the original OTA binaries and not built from source makes this possible.
-If you prefer staying with `stable` you can easily [set up your own builds](#setting-up-your-own-ota-builds) and set 
-`OTA_CHANNEL` to `stable`.
-
-More info: 
-> We're allowed to provide an early release with these patches and to list the CVEs but must wait until the embargo ends to publish sources or details on the patches.
-> The positive side is that we can now provide patches to people who truly need them without even the previous 1 month embargo delay.
-https://grapheneos.org/releases#2025092500
-
-> We do consider the security previews to be the normal and recommended choice.
-https://grapheneos.social/@GrapheneOS/115272851393143127
-
-### [#141](https://github.com/schnatterer/rooted-graphene/pull/141), July 10, 2025
-
-Upgrade to Custota 5.12, which contained a major regression where settings did not get migrated properly and got reset.
-Unfortunately, you will have to set the OTA URL again, to get the next update.
-
-[Fixed with Custota 5.13](https://github.com/chenxiaolong/Custota/blob/v5.13/CHANGELOG.md), 6dc6c4f on July 18, 2025.
-
-> * Updating to this version will automatically restore the old settings without any manual intervention
-> * If noticed your settings get reset in 5.12 and already reconfigured the app, your new settings will not be touched.
-
-### [#114](https://github.com/schnatterer/rooted-graphene/pull/114), May 22, 2025
-
-Upgrades to magisk 29. 
-
-There seems to be a bug that can occur with magisk updates and avbroot.
-
-[chenxiaolong/avbroot#455 (comment)](https://github.com/chenxiaolong/avbroot/issues/455#issuecomment-2955973508) 
-
-contains some approaches to troubleshooting.
-This worked for me (at the expense of resetting Magisk's settings);
-```bash
-su -c 'rm -r /data/adb/magisk* && reboot'
-```
-
-See also [rooted-graphene#5](https://github.com/rooted-graphene/ota/issues/5).
-
-### 2025032500
-
-The OTA builds moved into a separate GitHub organization to get full GitHub action minutes budget.  
-With this, it is possible to add support for [devices discontinued lately](#2025030200) again 🥳.
-
-> ⚠️ You need to change the OTA server url in custota app to either  
-> https://rooted-graphene.github.io/ota/magisk  
-> or  
-> https://rooted-graphene.github.io/ota/rootless
-
-Note that the old URL https://schnatterer.github.io/rooted-graphene/ will no longer receive new OTAs soon.
-
-Some more details:
-* A GitHub organization has 2000 free GitHub Action Minutes per month.
-* Each device build takes 10 Minutes.
-* There are about 4 stable releases per month.
-* The budget should last for the current devices and even provide room to support more 🥳  
-
-### 2025030200
-
-* Discontinued some devices (Pixel 8 Pro (husky), Pixel 8 (shiba), Pixel 6a (bluejay)), because the amount of GitHub actions minutes required for 
-  maintaining that many devices exceed my spending limit.  
-  Please fork this repo and build your own OTAs (see [Supported Devices](#supported-devices)).  
-  ![image](https://github.com/user-attachments/assets/11cf8fe9-b846-4979-8d7c-723408681354)
-* Switch from custota signature file version 1 to 2 (introduced with [custota 5](https://github.com/chenxiaolong/Custota/blob/v5.0/CHANGELOG.md) in october 2024)
-* If you're using custoa magisk module version < 5, please upgrade.  
-  Even better: Delete custota magisk module, because it is now packaged in the OTA.
-
-### 2025021100
-* Start shipping custota app with OTA
-* This allows for OTA updates even when rootless and relieves you of the burden to keep the magisk module up to date.  
-  Starting with the next version, this will allow you to switch root and off by installing OTA updates!
-* In the `-magisk` flavor of rooted-graphene, the custota magisk module should be automatically disabled 
-  on start. You can safely remove it. Custota is now a system app.
-* In the `-rootless` flavor the custota should be new, so no problems.  
-  Except when you had it installed as magisk module before (using the `-magisk` flavor).  
-  Then you should `adb sideload` the  `-magisk` first. Then custota should work as a system app.
-  Then you should be able to switch to `-rootless` with custota working.
-  Here are some troubleshooting tipps.
-  * test, if an upgrading works by long pressing `Version` in custota and then selecting `Allow reinstall`.  
-    This way you can also switch from `-magisk` to `-rootless` (and back if everything works as planned).
-  * you might have to change ownership or delete these files:
-    * `/sdcard/Android/data/com.chiller3.custota/`
-    * `/data/ota_packagecare_map.pb`
-  * If you no longer have root, you can always delete modules using `adb`, see [#82](https://github.com/schnatterer/rooted-graphene/issues/82).
 
 ## Initial installation of OS
 
@@ -476,6 +393,100 @@ SKIP_CLEANUP=true \
 DEBUG=1 \
   bash -c '. rooted-ota.sh && createAndReleaseRootedOta'
 ```
+
+## Notable changelog
+
+These are only changes related to rooted-graphene, not GrapheneOS itself.  
+See [grapheneos.org/releases](https://grapheneos.org/releases) for that.
+
+### [#173](https://github.com/schnatterer/rooted-graphene/pull/173), Sept 27, 2025
+Rooted-graphene opts-in to use the `stable-security-preview`.
+
+Basically, this gets us security fixes a lot faster at the cost of patches not being open source at the moment of release.
+
+The fact that rooted-graphene is patched into the original OTA binaries and not built from source makes this possible.
+If you prefer staying with `stable` you can easily [set up your own builds](#setting-up-your-own-ota-builds) and set 
+`OTA_CHANNEL` to `stable`.
+
+More info: 
+> We're allowed to provide an early release with these patches and to list the CVEs but must wait until the embargo ends to publish sources or details on the patches.
+> The positive side is that we can now provide patches to people who truly need them without even the previous 1 month embargo delay.
+https://grapheneos.org/releases#2025092500
+
+> We do consider the security previews to be the normal and recommended choice.
+https://grapheneos.social/@GrapheneOS/115272851393143127
+
+### [#141](https://github.com/schnatterer/rooted-graphene/pull/141), July 10, 2025
+
+Upgrade to Custota 5.12, which contained a major regression where settings did not get migrated properly and got reset.
+Unfortunately, you will have to set the OTA URL again, to get the next update.
+
+[Fixed with Custota 5.13](https://github.com/chenxiaolong/Custota/blob/v5.13/CHANGELOG.md), 6dc6c4f on July 18, 2025.
+
+> * Updating to this version will automatically restore the old settings without any manual intervention
+> * If noticed your settings get reset in 5.12 and already reconfigured the app, your new settings will not be touched.
+
+### [#114](https://github.com/schnatterer/rooted-graphene/pull/114), May 22, 2025
+
+Upgrades to magisk 29. 
+
+There seems to be a bug that can occur with magisk updates and avbroot.
+
+[chenxiaolong/avbroot#455 (comment)](https://github.com/chenxiaolong/avbroot/issues/455#issuecomment-2955973508) 
+
+contains some approaches to troubleshooting.
+This worked for me (at the expense of resetting Magisk's settings);
+```bash
+su -c 'rm -r /data/adb/magisk* && reboot'
+```
+
+See also [rooted-graphene#5](https://github.com/rooted-graphene/ota/issues/5).
+
+### 2025032500
+
+The OTA builds moved into a separate GitHub organization to get full GitHub action minutes budget.  
+With this, it is possible to add support for [devices discontinued lately](#2025030200) again 🥳.
+
+> ⚠️ You need to change the OTA server url in custota app to either  
+> https://rooted-graphene.github.io/ota/magisk  
+> or  
+> https://rooted-graphene.github.io/ota/rootless
+
+Note that the old URL https://schnatterer.github.io/rooted-graphene/ will no longer receive new OTAs soon.
+
+Some more details:
+* A GitHub organization has 2000 free GitHub Action Minutes per month.
+* Each device build takes 10 Minutes.
+* There are about 4 stable releases per month.
+* The budget should last for the current devices and even provide room to support more 🥳  
+
+### 2025030200
+
+* Discontinued some devices (Pixel 8 Pro (husky), Pixel 8 (shiba), Pixel 6a (bluejay)), because the amount of GitHub actions minutes required for 
+  maintaining that many devices exceed my spending limit.  
+  Please fork this repo and build your own OTAs (see [Supported Devices](#supported-devices)).  
+  ![image](https://github.com/user-attachments/assets/11cf8fe9-b846-4979-8d7c-723408681354)
+* Switch from custota signature file version 1 to 2 (introduced with [custota 5](https://github.com/chenxiaolong/Custota/blob/v5.0/CHANGELOG.md) in october 2024)
+* If you're using custoa magisk module version < 5, please upgrade.  
+  Even better: Delete custota magisk module, because it is now packaged in the OTA.
+
+### 2025021100
+* Start shipping custota app with OTA
+* This allows for OTA updates even when rootless and relieves you of the burden to keep the magisk module up to date.  
+  Starting with the next version, this will allow you to switch root and off by installing OTA updates!
+* In the `-magisk` flavor of rooted-graphene, the custota magisk module should be automatically disabled 
+  on start. You can safely remove it. Custota is now a system app.
+* In the `-rootless` flavor the custota should be new, so no problems.  
+  Except when you had it installed as magisk module before (using the `-magisk` flavor).  
+  Then you should `adb sideload` the  `-magisk` first. Then custota should work as a system app.
+  Then you should be able to switch to `-rootless` with custota working.
+  Here are some troubleshooting tipps.
+  * test, if an upgrading works by long pressing `Version` in custota and then selecting `Allow reinstall`.  
+    This way you can also switch from `-magisk` to `-rootless` (and back if everything works as planned).
+  * you might have to change ownership or delete these files:
+    * `/sdcard/Android/data/com.chiller3.custota/`
+    * `/data/ota_packagecare_map.pb`
+  * If you no longer have root, you can always delete modules using `adb`, see [#82](https://github.com/schnatterer/rooted-graphene/issues/82).
 
 ## References, Inspiration
 https://github.com/MuratovAS/grapheneos-magisk/blob/main/docker/Dockerfile
