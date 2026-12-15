@@ -7,17 +7,22 @@ Can be upgraded over the air using [Custota](https://github.com/chenxiaolong/Cus
 
 Allows for switching between magisk and rootless via OTA upgrades.
 
-> ⚠️ OS and root work in general. However, with upstream magisk zygisk does not (and [likely never will](https://github.com/topjohnwu/Magisk/pull/7606))
-> work, leading to magisk being easily discovered by other apps and lots of banking apps not working.
+>[!WARNING]
+> OS and root work in general. However, with upstream Magisk, Zygisk does not (and [likely never will](https://github.com/topjohnwu/Magisk/pull/7606))
+> work, leading to Magisk being easily discovered by other apps and lots of banking apps not working.
 > 
 > As an alternative we offer [pixincreate's magisk](https://github.com/pixincreate/Magisk) that contains patches to make zygisk work. Before using it please note that this way you add another party to your supply chain that basically gains root acces to your device.
-> 
-
-See [below](#using-other-rooting-mechanisms) for more details and the reason why kernelsu cannot be integrated easily with this project.
+>
+>See [below](#using-other-rooting-mechanisms) for more details and the reason why kernelsu cannot be integrated easily with this project.
 
 **Index** :
 * [Supported devices](#Supported-devices)
-* [Installation](#Initial-installation-of-OS)
+* [Installation](#Initial-installation-of-the-OS)
+	* [Install GrapheneOS](#Install-GrapheneOS)
+	* [Patch the Graphene release](#Patch-****GrapheneOS-with-OTAs-from-this-image)
+* [Post-installation](#Post-installation)
+	* [Set up OTA updates](#Set-up-OTA-updates)
+ 	* [Switching between root and rootless](#Switching-between-root-and-rootless)  
 
 ## Supported devices
 
@@ -34,26 +39,30 @@ If this project is useful to you, please consider **[donating to GrapheneOS](htt
 
 As they do most of the heavy lifting, I think they deserve every support they can get.
 
-## Initial installation of OS
+## Initial installation of the OS
 
-### Hints 
-* Make sure the versions of the unpatched version initially installed and the one taken from this repo match.
-* You might want to start with the version before the latest to try if OTA is working before initializing your device.
-* Don't mix up **factory image** and OTA
-* The following steps are basically the ones described at [avbroot](https://github.com/chenxiaolong/avbroot#initial-setup)
+>[!TIP]
+> * Make sure the versions of the unpatched version initially installed and the one taken from this repo match.
+> * You might want to start with the version before the latest to try if OTA is working before initializing your device.
+> * Don't mix up **factory image** and OTA
+> * The following steps are basically the ones described at [avbroot](https://github.com/chenxiaolong/avbroot#initial-setup)
   using the `avb_pkmd.bin` from [this repo](https://github.com/rooted-graphene/ota/).
+
 
 ### Installation
 
-⚠️ Please be aware that there is always some risk involved when flashing your device.  
-Especially since the first `Device is corrupt. It can't be trusted` messages started appearing in [2025032500](https://github.com/schnatterer/rooted-graphene/issues/89).  
-In relation to this error,
-we heard [multiple](https://github.com/schnatterer/rooted-graphene/issues/96#issuecomment-3123443894) [reports](https://github.com/schnatterer/rooted-graphene/issues/96#issuecomment-3358048965) about hard bricks.  
-The steps listed below should work around this issue, though.
-
-Still, if flashing fails, [**don't switch the slot**](https://github.com/schnatterer/rooted-graphene/issues/96#issuecomment-3128121844).  
-Read through the comments on [this issue](https://github.com/schnatterer/rooted-graphene/issues/96) or reach out for help.  
-In case your device should refuse to boot, [this project](https://github.com/JoshuaDoes/tensor-usbdl/) might be helpful. 
+>[!CAUTION]
+>Please be aware that there is always some risk involved when flashing your device.
+>
+>Especially since the first `Device is corrupt. It can't be trusted` messages started appearing in [2025032500](https://github.com/schnatterer/rooted-graphene/issues/89).  
+>
+>In relation to this error,we heard [multiple](https://github.com/schnatterer/rooted-graphene/issues/96#issuecomment-3123443894) [reports](https://github.com/schnatterer/rooted-graphene/issues/96#issuecomment-3358048965) about hard bricks.
+>
+>The steps listed below should work around this issue, though.
+>
+>Still, if flashing fails, [**don't switch the slot**](https://github.com/schnatterer/rooted-graphene/issues/96#issuecomment-3128121844).
+>Read through the comments on [this issue](https://github.com/schnatterer/rooted-graphene/issues/96) or reach out for help.
+>In case your device should refuse to boot, [this project](https://github.com/JoshuaDoes/tensor-usbdl/) might be helpful. 
 
 Be careful!
 I only provide this software.
@@ -115,6 +124,10 @@ Once GrapheneOS is installed.
         --input /path/to/ota.zip.patched \
         --directory extracted \
         --fastboot
+    avbroot ota extract \
+    	--input <patched-ota.zip> \
+    	--directory extracted \
+    	--all
     ```
 * Set this environment variable to match the extracted folder:
 
@@ -132,9 +145,14 @@ Once GrapheneOS is installed.
   set ANDROID_PRODUCT_OUT=extracted
   ```
 
-* Flash the partitions using the command:
+* Flash the partitions using the commands:
   ```bash
   fastboot flashall --skip-reboot
+  fastboot flash product      extracted/product.img
+  fastboot flash vendor       extracted/vendor.img
+  fastboot flash system_ext   extracted/system_ext.img
+  fastboot flash system_dlkm  extracted/system_dlkm.img
+  fastboot flash vendor_dlkm  extracted/vendor_dlkm.img
   ```
 * Set up the custom AVB public key in the bootloader.
   (If you built your own OTA, use your `avb_pkmd.bin`.)
@@ -144,34 +162,32 @@ Once GrapheneOS is installed.
     curl -s https://raw.githubusercontent.com/rooted-graphene/ota/refs/heads/main/avb_pkmd.bin > avb_pkmd.bin
     fastboot flash avb_custom_key avb_pkmd.bin
     ```
-* Sideload the OTA  
-  (to avoid `Device is corrupt. It can't be trusted` error)
-   1. Run `fastboot reboot recovery` to get into recovery mode
-   2. You should see an android icon lying down with the text "No command".  
-      Hold the power button and press the volume up button a single time to get into the recovery GUI
-   3. Use volume buttons to navigate to "Apply update from ADB" and select it with the power button
-   4. Like the recovery prompt says, use  
-      `adb sideload <path to ota zip>`  
-       to sideload the OTA
-      
-       ⚠️ **Read the output on your phone carefully, if you see any mention of `ErrorCode::kPostInstallMountError`, or indeed any mention of an aborted install, do not proceed with the next steps. Rather, please follow the workaround steps mentioned in out [troubleshoot section](#device-is-corrupt-it-cant-be-trusted-message-at-boot), or to [this issue](https://github.com/schnatterer/rooted-graphene/issues/338#issue-5698397235) directly.** ⚠️
-   6. After sideloading, select reboot to bootloader
-* If you installed using the web installer (or installed manually without security-preview) start the device and switch to the security-preview version during the startup wizard.  
-  Then return to the bootloader (e.g. by using the volume button).  
-  See [anouncement](#173-sept-27-2025) and [#202](https://github.com/schnatterer/rooted-graphene/issues/202#issuecomment-3620623595) for details.  
+>[!IMPORTANT]
+>The steps above should avoid cases of failed flash and bricked phones. However, if you see any error, or odd behavior, look at the [troubleshoot](#Troubleshoot) section and / or reach out for help.
+
 * Lock the bootloader using the following command.
+>[!NOTE]
+>In a « better safe than sorry » attitude, I woudld advise to boot at this step and ensure the all boots well, before locking the bootloader. Once in the GrapheneOS setup page, you can turn off the phone again.
+>
+>If, however, the boot fails, refer to the [troubleshoot](#Troubleshoot) section and / or reach out for help.
   This will trigger a data wipe again.
     ```bash
     fastboot flashing lock
     ```
 * Confirm by pressing volume down and then power. Then reboot.
-* Remember: **Do not disable `OEM unlocking`!** (to avoid [hard-bricking](https://github.com/chenxiaolong/avbroot/blob/v3.12.0/README.md#warnings-and-caveats))  
-  That is, in Graphene's startup wizard, leave this box unticked 👇️  
-  <img src="https://github.com/schnatterer/rooted-graphene/assets/1824962/6ef90b46-2070-4d08-80d4-5f4a0e749cbe" width="216" height="480" alt="Screenshot of GrapheneOS recommending to lock">  
-  Note: The OTA contains [OEMUnlockOnBoot](https://github.com/chenxiaolong/OEMUnlockOnBoot), so OEM locking should be impossible.  
-  Still, better safe than sorry, keep it unlocked.
 
-#### Set up OTA updates
+>[!CAUTION]
+>Remember: **Do not disable `OEM unlocking`!** (to avoid [hard-bricking](https://github.com/chenxiaolong/avbroot/blob/v3.12.0/README.md#warnings-and-caveats))
+>That is, in Graphene's startup wizard, leave this box unticked 👇️
+><img src="https://github.com/schnatterer/rooted-graphene/assets/1824962/6ef90b46-2070-4d08-80d4-5f4a0e749cbe" width="216" height="480" alt="Screenshot of GrapheneOS recommending to lock">  
+
+>[!NOTE]
+>The OTA contains [OEMUnlockOnBoot](https://github.com/chenxiaolong/OEMUnlockOnBoot), so OEM locking should be impossible.
+>Still, better safe than sorry, keep it unlocked.
+
+## Post-installation
+
+### Set up OTA updates
 
 * [Disable System Updater app](https://github.com/chenxiaolong/avbroot#ota-updates) (or block its network access) from Settings -> Apps -> See all apps -> (three-dot menu) -> Show system -> (find "System Updater" app).
 * Open Custota app and set the OTA server URL to point to this OTA server:
@@ -187,7 +203,7 @@ Alternatively you could do updates manually via `adb sideload`:
 * `adb sideload xyz.zip`
 * See also [here](https://github.com/chenxiaolong/avbroot#updates).
 
-## Switching between root and rootless
+### Switching between root and rootless
 
 To remove root, you can change to the "rootless" flavor.
 
