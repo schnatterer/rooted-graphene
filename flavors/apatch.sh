@@ -4,10 +4,10 @@
 
 SKIP_APATCH=${SKIP_APATCH:-'true'}
 
-# Switch to bmax121 once upstream publishes binaries with the required fixes.
-KERNELPATCH_OWNER=${KERNELPATCH_OWNER:-'xeropresence'}
+# Set to a fork's owner to use its release binaries instead of upstream's.
+KERNELPATCH_OWNER=${KERNELPATCH_OWNER:-'bmax121'}
 # renovate: datasource=github-releases packageName=bmax121/KernelPatch versioning=semver
-KERNELPATCH_VERSION=0.13.9
+KERNELPATCH_VERSION=0.14.0
 
 APATCH_BOOT_FILE=''
 KERNELPATCH_ASSET_DIGEST=''

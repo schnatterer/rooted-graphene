@@ -371,12 +371,13 @@ Also, some parts of kernelsu seem to be closed source, which feels suspicious an
 #### APatch from a stock GrapheneOS OTA
 
 Enable APatch with `SKIP_APATCH=false`, or uncheck `skip-apatch` in GitHub Actions.
-The [plugin](flavors/apatch.sh) downloads KernelPatch binaries from
-`xeropresence/KernelPatch` and patches the OTA's stock `boot.img`.
+The [plugin](flavors/apatch.sh) downloads KernelPatch release binaries from
+`bmax121/KernelPatch` (set `KERNELPATCH_OWNER` to use a fork's releases) and
+patches the OTA's stock `boot.img`.
 
 Install the APatch Manager yourself as a regular app, then its AndroidPatch
 userspace. KernelPatch only trusts a Manager under `/data/app` that is signed
-with APK Signature Scheme v2 alone, such as APatch CI build 11278; the official
+with APK Signature Scheme v2 alone, such as APatch release 11307; the older
 11224 release also carries a v3 signature and is rejected. Update the kernel
 through `apatch` OTAs and use the `apatch` path on your Custota server.
 
