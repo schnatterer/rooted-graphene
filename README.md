@@ -304,7 +304,7 @@ How to extract:
 
 ## Setting up your own OTA builds
 
-* Create your own keys `bash -c 'source rooted-ota.sh && generateKeys'` and store them in a dry and safe place.
+* Create your own keys. Check if your device supports post-quantum cryptographic keys, e.g. in [avbroot's Readme](https://github.com/chenxiaolong/avbroot#generating-keys). If so create a pqc key using instructions from there. Otherwise you can use the script from this repo: `bash -c 'source rooted-ota.sh && generateKeys'` and store them in a dry and safe place.
 * Fork the [ota repo](https://github.com/rooted-graphene/ota) and add the following Repository secrets (`https://github.com/$YOU/$YOUR_REPO/settings/secrets/actions`)
   * CERT_OTA_BASE64 (`base64 -w0 < ota.crt`)
   * KEY_AVB_BASE64 (`base64 -w0 < avb.key`)
