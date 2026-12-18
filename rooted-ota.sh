@@ -317,9 +317,13 @@ function downloadAndVerifyFromChenxiaolong() {
     curl --fail -sL "${url}" > "${downloadedZipFile}"
     curl --fail -sL "${url}.sig" > "${downloadedZipFile}.sig"
     
-    # Validate against author's public keys
-    ssh-keygen -Y verify -I chenxiaolong -f <(printf 'chenxiaolong %s\n' "${CHENXIAOLONG_PKS[@]}") -n file \
-      -s "${downloadedZipFile}.sig" < "${downloadedZipFile}"
+    # Validate against author's public key
+    if ! ssh-keygen -Y verify -I chenxiaolong \
+      -f <(printf 'chenxiaolong %s\n' "${CHENXIAOLONG_PKS[@]}") -n file \
+      -s "${downloadedZipFile}.sig" < "${downloadedZipFile}"; then
+      printRed "Signature verification failed for ${artifact}."
+      exit 1
+    fi
     
     echo N | unzip "${downloadedZipFile}" -d .tmp
     rm "${downloadedZipFile}"*
