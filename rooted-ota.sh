@@ -93,7 +93,11 @@ OEMUNLOCKONBOOT_VERSION=1.4
 # renovate: datasource=github-releases packageName=chenxiaolong/afsr versioning=semver
 AFSR_VERSION=2.2.0
 
-CHENXIAOLONG_PK='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDOe6/tBnO7xZhAWXRj3ApUYgn+XZ0wnQiXM8B7tPgv4'
+# chenxiaolong's trusted keys: https://github.com/chenxiaolong/chenxiaolong/blob/master/chenxiaolong_trusted_keys
+CHENXIAOLONG_PKS=(
+  'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDOe6/tBnO7xZhAWXRj3ApUYgn+XZ0wnQiXM8B7tPgv4'
+  'ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBABt85I9r6oUSJuVzyr0QUPbPSz7L2jgZ7EGst/vdFBrGEfA8cUjuExL+UTV9JWtlM0RqRCqCVaExRa9t86OaBLyeAElO3RWOEGU7sxF3K9Is7e/sMdKcoBjrvfHJO8oqXPneowTMDScMREecrd/q1tnq6TLPlhOhrhs5D1PHa84pNsi/Q=='
+)
 GIT_PUSH_RETRIES=10
 
 set -o nounset -o pipefail -o errexit
@@ -315,7 +319,7 @@ function downloadAndVerifyFromChenxiaolong() {
     
     # Validate against author's public key
     if ! ssh-keygen -Y verify -I chenxiaolong \
-      -f <(echo "chenxiaolong $CHENXIAOLONG_PK") -n file \
+      -f <(printf 'chenxiaolong %s\n' "${CHENXIAOLONG_PKS[@]}") -n file \
       -s "${downloadedZipFile}.sig" < "${downloadedZipFile}"; then
       printRed "Signature verification failed for ${artifact}."
       exit 1
